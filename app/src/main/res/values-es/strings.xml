@@ -8,7 +8,7 @@
     <string name="end_shared_title">Ya viste lo que te enviaron.</string>
     <string name="end_none_detail">El resto de %1$s sigue abierto.</string>
     <string name="end_limit_detail">Tu límite en %1$s vuelve mañana.</string>
-    <string name="end_night_detail">Los videos de %1$s vuelven a las 5h.</string>
+    <string name="end_night_detail">Los videos de %1$s vuelven a las 5:00.</string>
     <string name="end_shared_detail">El siguiente ya sería el feed de %1$s.</string>
     <string name="curtain_intention">Ahora: %1$s.</string>
     <string name="curtain_back">Volver</string>
@@ -65,7 +65,7 @@
     <string name="pace_two">Con calma, en 14 días</string>
     <string name="pace_first">Hoy: %1$s por app</string>
     <string name="night_title">¿A qué hora termina tu día?</string>
-    <string name="night_hint">Desde esa hora hasta las 5h, ningún video en cadena.</string>
+    <string name="night_hint">Desde esa hora hasta las 5:00, ningún video en cadena.</string>
     <string name="night_label">Inicio de la noche</string>
     <string name="night_none">No quiero esta regla</string>
     <string name="pact_title">Entonces queda así.</string>
@@ -128,6 +128,8 @@
     <string name="loosen_keep">Dejarlo como está</string>
     <string name="list_and">" y "</string>
     <string name="minutes">%1$d min</string>
+    <string name="clock_hour">%1$d:00</string>
+    <string name="clock">%1$d:%2$02d</string>
     <string name="hours">%1$dh</string>
     <string name="hours_minutes">%1$dh%2$02d</string>
     <plurals name="home_endings">

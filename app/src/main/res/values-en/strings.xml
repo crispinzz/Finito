@@ -8,7 +8,7 @@
     <string name="end_shared_title">You saw what they sent.</string>
     <string name="end_none_detail">The rest of %1$s is still open.</string>
     <string name="end_limit_detail">Your %1$s limit comes back tomorrow.</string>
-    <string name="end_night_detail">%1$s videos come back at 5 am.</string>
+    <string name="end_night_detail">%1$s videos come back at 5:00.</string>
     <string name="end_shared_detail">The next one would be the %1$s feed.</string>
     <string name="curtain_intention">Now: %1$s.</string>
     <string name="curtain_back">Go back</string>
@@ -65,7 +65,7 @@
     <string name="pace_two">Slowly, over 14 days</string>
     <string name="pace_first">Today: %1$s per app</string>
     <string name="night_title">When does your day end?</string>
-    <string name="night_hint">From then until 5 am, no back-to-back videos.</string>
+    <string name="night_hint">From then until 5:00, no back-to-back videos.</string>
     <string name="night_label">Night starts</string>
     <string name="night_none">I don\'t want this rule</string>
     <string name="pact_title">So this is the deal.</string>
@@ -128,6 +128,8 @@
     <string name="loosen_keep">Keep it as it is</string>
     <string name="list_and">" and "</string>
     <string name="minutes">%1$d min</string>
+    <string name="clock_hour">%1$d:00</string>
+    <string name="clock">%1$d:%2$02d</string>
     <string name="hours">%1$dh</string>
     <string name="hours_minutes">%1$dh%2$02d</string>
     <plurals name="home_endings">

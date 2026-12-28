@@ -14,10 +14,10 @@ fun Resources.duration(minutes: Int): String = when {
     else -> getString(R.string.hours_minutes, minutes / 60, minutes % 60)
 }
 
-/** "22h", "22h30", for a minute of the day. */
+/** "22h30" in Portuguese, "22:30" elsewhere, for a minute of the day. */
 fun Resources.clock(minuteOfDay: Int): String {
     val m = minuteOfDay.mod(DAY_MINUTES)
-    return if (m % 60 == 0) getString(R.string.hours, m / 60) else getString(R.string.hours_minutes, m / 60, m % 60)
+    return if (m % 60 == 0) getString(R.string.clock_hour, m / 60) else getString(R.string.clock, m / 60, m % 60)
 }
 
 /** "A, B e C". */
