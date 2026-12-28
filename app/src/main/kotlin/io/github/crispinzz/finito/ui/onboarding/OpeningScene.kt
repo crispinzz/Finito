@@ -12,10 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +63,7 @@ fun OpeningScene(modifier: Modifier = Modifier) {
     Canvas(modifier.clipToBounds().semantics { contentDescription = "$line." }) {
         val t = time
         videos(t, colors)
+        edges(colors)
         counter(t, colors, measurer, resources.getString(R.string.open_count, count(t)))
         sentence(t, colors, measurer, line)
     }
@@ -70,6 +75,16 @@ private const val FALL = 3.75f
 private const val LAND = 4.25f
 private const val REST = 6.5f
 private const val CLOSE = 8.2f
+
+/** The feed comes from nowhere and goes nowhere. */
+private fun DrawScope.edges(colors: Palette) {
+    val depth = 72.dp.toPx()
+    drawRect(Brush.verticalGradient(listOf(colors.paper, Color.Transparent), 0f, depth), size = Size(size.width, depth))
+    drawRect(
+        Brush.verticalGradient(listOf(Color.Transparent, colors.paper), size.height - depth, size.height),
+        Offset(0f, size.height - depth), Size(size.width, depth),
+    )
+}
 
 /** Loud on purpose. These colours exist nowhere else in the app. */
 private val Loud = listOf(
@@ -93,7 +108,9 @@ private fun DrawScope.videos(t: Float, colors: Palette) {
     val step = height + gap
     val at = travelled(t)
     val speed = (travelled(t + 0.016f) - at) / 0.016f
-    val stretch = 1f + (speed / 34f).coerceAtMost(0.5f)
+    // Speed closes the gaps and hides detail, the way fast scrolling does. Cards never overlap.
+    val blur = (speed / 20f).coerceIn(0f, 1f)
+    val stretch = 1f + blur * gap / height
     val enter = Motion.Out.transform(phase(t, 0f, 0.5f))
     val first = at.toInt() - 1
     for (i in first..first + 4) {
@@ -105,18 +122,19 @@ private fun DrawScope.videos(t: Float, colors: Palette) {
         val left = (size.width - width) / 2 + side * knock * size.width * 0.35f
         rotate(side * knock * 14f, Offset(left + width / 2, y + height / 2)) {
             val tint = lerp(Loud[i.mod(Loud.size)], colors.line, phase(t, LAND - 0.05f, LAND + 0.15f))
-            video(i, Offset(left, y + knock * size.height * 0.7f), Size(width, height), tint, colors.paper, stretch, enter * (1 - gone))
+            video(i, Offset(left, y + knock * size.height * 0.7f), Size(width, height), tint, stretch, blur, enter * (1 - gone))
         }
     }
 }
 
-private fun DrawScope.video(seed: Int, at: Offset, card: Size, tint: Color, paper: Color, stretch: Float, alpha: Float) {
+private fun DrawScope.video(seed: Int, at: Offset, card: Size, tint: Color, stretch: Float, blur: Float, alpha: Float) {
     val height = card.height * stretch
     val top = at.y - (height - card.height) / 2
-    drawRoundRect(tint, Offset(at.x, top), Size(card.width, height), CornerRadius(26.dp.toPx()), alpha = alpha)
-    val detail = alpha * (1.4f - stretch * 0.9f).coerceIn(0f, 1f) * 2f
-    if (detail <= 0f) return
-    val a = detail.coerceAtMost(0.92f)
+    drawRoundRect(tint, Offset(at.x, top), Size(card.width, height), CornerRadius(26.dp.toPx() * (1 - blur * 0.8f)), alpha = alpha)
+    picture(seed, Rect(Offset(at.x, top), Size(card.width, height)), alpha * (1 - blur * 0.55f))
+    val a = alpha * (1 - blur) * 0.95f
+    if (a <= 0.01f) return
+    val paper = Color.White
     val centre = Offset(at.x + card.width / 2, at.y + card.height * 0.46f)
     val r = card.width * 0.11f
     drawPath(
@@ -132,6 +150,34 @@ private fun DrawScope.video(seed: Int, at: Offset, card: Size, tint: Color, pape
             paper, Offset(at.x + 18.dp.toPx(), at.y + card.height - 44.dp.toPx() + row * 15.dp.toPx()),
             Size(card.width * share, 7.dp.toPx()), CornerRadius(4.dp.toPx()), alpha = a,
         )
+    }
+}
+
+/** Four simple pictures, so the feed looks like videos and not like swatches. */
+private fun DrawScope.picture(seed: Int, card: Rect, alpha: Float) {
+    val shape = Path().apply { addRoundRect(RoundRect(card, CornerRadius(26.dp.toPx()))) }
+    val light = Color.White.copy(alpha = 0.26f)
+    val dark = Color.Black.copy(alpha = 0.24f)
+    val (w, h) = card.size
+    clipPath(shape) {
+        when (seed.mod(4)) {
+            0 -> { // sun over hills
+                drawCircle(light, w * 0.24f, card.topLeft + Offset(w * 0.66f, h * 0.27f), alpha)
+                drawCircle(dark, w * 0.72f, card.topLeft + Offset(w * 0.16f, h * 1.06f), alpha)
+                drawCircle(dark, w * 0.6f, card.topLeft + Offset(w * 0.92f, h * 1.1f), alpha)
+            }
+            1 -> { // a person
+                drawCircle(dark, w * 0.2f, card.topLeft + Offset(w / 2, h * 0.36f), alpha)
+                drawCircle(dark, w * 0.46f, card.topLeft + Offset(w / 2, h * 0.93f), alpha)
+            }
+            2 -> for (ring in 4 downTo 1) // a record
+                drawCircle(if (ring % 2 == 0) dark else light, w * 0.13f * ring, card.topLeft + Offset(w / 2, h * 0.42f), alpha)
+            else -> for (bar in 0..5) // a road
+                drawLine(
+                    light, card.topLeft + Offset(w * (0.05f + bar * 0.18f), h * 1.05f),
+                    card.topLeft + Offset(w * (0.38f + bar * 0.05f), h * 0.12f), w * 0.045f, alpha = alpha,
+                )
+        }
     }
 }
 
