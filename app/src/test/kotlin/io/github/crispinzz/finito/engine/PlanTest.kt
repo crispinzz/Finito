@@ -19,6 +19,11 @@ class PlanTest {
     @Test fun `a goal above the habit is just the goal`() =
         assertEquals(20, Plan(goalMinutes = 20, habitMinutes = 10, pace = Pace.TwoWeeks).limitOn(0))
 
+    @Test fun `a limit chosen later applies at once`() {
+        val easing = Plan(goalMinutes = 0, habitMinutes = 80, pace = Pace.TwoWeeks)
+        assertEquals(5, easing.withLimit(5).limitOn(0))
+    }
+
     @Test fun `night crosses midnight`() {
         val plan = Plan(nightStart = 22 * 60)
         assertTrue(plan.isNight(23 * 60))

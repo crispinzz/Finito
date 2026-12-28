@@ -34,6 +34,9 @@ data class Plan(
         return goalMinutes + ((habitMinutes - goalMinutes) * left).roundToInt()
     }
 
+    /** A limit chosen later, outside the plan, applies at once. */
+    fun withLimit(minutes: Int) = copy(goalMinutes = minutes, pace = Pace.Now)
+
     fun isNight(minuteOfDay: Int): Boolean {
         val start = nightStart ?: return false
         return if (start < NIGHT_END) minuteOfDay in start until NIGHT_END

@@ -69,7 +69,7 @@ fun SettingsScreen(store: Store, onLoosen: (() -> Unit) -> Unit, onRestart: () -
                 Panel.Limit -> {
                     var goal by rememberSaveable { mutableIntStateOf(store.choices.plan.goalMinutes) }
                     Page(TOP, action = {
-                        MainButton(stringResource(R.string.save), { save { it.copy(goalMinutes = goal) }; toList() })
+                        MainButton(stringResource(R.string.save), { save { it.withLimit(goal) }; toList() })
                         QuietButton(stringResource(R.string.cancel), toList)
                     }) {
                         Title(stringResource(R.string.settings_limit))
