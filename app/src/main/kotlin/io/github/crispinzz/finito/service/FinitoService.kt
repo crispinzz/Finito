@@ -12,6 +12,9 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.github.crispinzz.finito.data.Store
 import io.github.crispinzz.finito.engine.Box
 import io.github.crispinzz.finito.engine.Detector
@@ -20,6 +23,7 @@ import io.github.crispinzz.finito.engine.Moment
 import io.github.crispinzz.finito.engine.Pane
 import io.github.crispinzz.finito.engine.Platform
 import io.github.crispinzz.finito.engine.Sighting
+import io.github.crispinzz.finito.engine.SwipeSense
 import io.github.crispinzz.finito.engine.Verdict
 import io.github.crispinzz.finito.engine.inUse
 import java.time.LocalTime
@@ -36,6 +40,7 @@ class FinitoService : AccessibilityService() {
     private lateinit var store: Store
     private lateinit var gate: Gatekeeper
     private lateinit var curtain: Curtain
+    private val swipes = SwipeSense()
     private var sighting: Sighting? = null
     private var sightedAt = 0L
     private var listening = false
@@ -67,17 +72,19 @@ class FinitoService : AccessibilityService() {
             registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_PRESENT).apply { addAction(Intent.ACTION_SCREEN_ON) })
             listening = true
         }
+        running = true
         lookWithin(EVENT_DELAY)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && isSwipe(event)) gate.onSwipe()
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && movesPlayer(event) && swipes.onScroll(event.eventTime)) gate.onSwipe()
         lookWithin(EVENT_DELAY)
     }
 
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacks(lookTask)
         if (listening) unregisterReceiver(unlocked)
         if (::curtain.isInitialized) curtain.hide()
@@ -112,6 +119,7 @@ class FinitoService : AccessibilityService() {
 
     private fun gone() {
         sighting = null
+        swipes.reset()
         gate.onGone()
         curtain.hide()
     }
@@ -127,8 +135,8 @@ class FinitoService : AccessibilityService() {
         return platform to NodeScreen(root, size.widthPixels, size.heightPixels, platform.idPrefix ?: root.packageName.toString())
     }
 
-    /** True when the player itself moved to another video, not when a comment list or caption scrolled. */
-    private fun isSwipe(event: AccessibilityEvent): Boolean {
+    /** True when the player itself scrolled, not a comment list or caption. */
+    private fun movesPlayer(event: AccessibilityEvent): Boolean {
         val player = sighting?.area ?: return false
         // Players report a scroll while they are being laid out.
         if (SystemClock.uptimeMillis() - sightedAt < SETTLE) return false
@@ -145,13 +153,22 @@ class FinitoService : AccessibilityService() {
         val seen = sighting
         val screen = currentScreen()?.second
         val opened = seen != null && seen.endless && screen != null && Exits.open(seen.platform, screen)
-        if (!opened) performGlobalAction(GLOBAL_ACTION_BACK)
+        if (!opened) {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            // Going back can land on another video. Leaving must always work, so the next step is the home screen.
+            handler.postDelayed({ if (curtain.isUp) performGlobalAction(GLOBAL_ACTION_HOME) }, LEAVE_PATIENCE)
+        }
         lookWithin(EVENT_DELAY)
     }
 
-    private companion object {
-        const val EVENT_DELAY = 120L
-        const val WATCH_DELAY = 700L
-        const val SETTLE = 900L
+    companion object {
+        /** The switch in Android's settings can stay on after the service was stopped, so screens check this too. */
+        var running by mutableStateOf(false)
+            private set
+
+        private const val EVENT_DELAY = 120L
+        private const val WATCH_DELAY = 700L
+        private const val SETTLE = 900L
+        private const val LEAVE_PATIENCE = 1_300L
     }
 }

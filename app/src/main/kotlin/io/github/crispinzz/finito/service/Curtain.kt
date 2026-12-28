@@ -51,6 +51,8 @@ class Curtain(private val service: AccessibilityService, private val onLeave: ()
     private var area: Box? = null
     private var scene by mutableStateOf<Scene?>(null)
 
+    val isUp get() = view != null
+
     /** Returns true when the curtain was not up before, meaning a feed just ended. */
     fun show(sighting: Sighting, reason: Ending, intention: Intention?): Boolean {
         val next = Scene(sighting, reason, intention)

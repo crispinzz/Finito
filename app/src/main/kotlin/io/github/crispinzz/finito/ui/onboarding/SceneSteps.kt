@@ -49,6 +49,7 @@ import io.github.crispinzz.finito.ui.parts.clock
 import io.github.crispinzz.finito.ui.parts.duration
 import io.github.crispinzz.finito.ui.parts.installed
 import io.github.crispinzz.finito.ui.parts.press
+import io.github.crispinzz.finito.ui.parts.AccessState
 import io.github.crispinzz.finito.ui.parts.rememberAccess
 import io.github.crispinzz.finito.ui.parts.resources
 import io.github.crispinzz.finito.ui.parts.sentenceList
@@ -196,7 +197,7 @@ fun PactStep(store: Store, totalMinutes: Int, onFlood: (Boolean) -> Unit, onNext
 @Composable
 fun AccessStep(onNext: () -> Unit) {
     val context = LocalContext.current
-    val on = rememberAccess()
+    val on = rememberAccess() == AccessState.On
     LaunchedEffect(on) { if (on) onNext() }
     Page(HEADER, action = {
         MainButton(stringResource(R.string.access_open), { Access.openSettings(context) })
@@ -224,7 +225,7 @@ fun WhatItSees() {
 @Composable
 fun ReadyStep(store: Store, onDone: () -> Unit) {
     val context = LocalContext.current
-    val on = rememberAccess()
+    val on = rememberAccess() == AccessState.On
     val target = remember { store.choices.apps.firstOrNull { context.packageManager.installed(it) != null } }
     fun finish() { store.update { it.copy(onboarded = true) }; onDone() }
     Page(HEADER, action = {

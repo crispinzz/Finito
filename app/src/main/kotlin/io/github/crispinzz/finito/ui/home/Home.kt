@@ -35,6 +35,7 @@ import io.github.crispinzz.finito.ui.onboarding.AppRow
 import io.github.crispinzz.finito.ui.parts.duration
 import io.github.crispinzz.finito.ui.parts.installed
 import io.github.crispinzz.finito.ui.parts.press
+import io.github.crispinzz.finito.ui.parts.AccessState
 import io.github.crispinzz.finito.ui.parts.rememberAccess
 import io.github.crispinzz.finito.ui.parts.resources
 import io.github.crispinzz.finito.ui.theme.Finito
@@ -45,7 +46,7 @@ import java.time.LocalDate
 @Composable
 fun Home(store: Store, onSettings: () -> Unit, onLoosen: (() -> Unit) -> Unit) {
     val context = LocalContext.current
-    val on = rememberAccess()
+    val access = rememberAccess()
     val res = resources()
     val colors = Finito.colors
     val today = LocalDate.now()
@@ -66,7 +67,7 @@ fun Home(store: Store, onSettings: () -> Unit, onLoosen: (() -> Unit) -> Unit) {
                 SettingsButton(onSettings)
             }
 
-            if (!on) OffNotice { Access.openSettings(context) }
+            if (access != AccessState.On) OffNotice(access) { Access.openSettings(context) }
 
             val minutes = store.secondsUsed(day) / 60
             Words(res.duration(minutes), Type.number, Modifier.padding(top = 44.dp))
@@ -111,18 +112,19 @@ private fun note(store: Store, platform: Platform, day: Long): String {
 }
 
 @Composable
-private fun OffNotice(onTurnOn: () -> Unit) {
+private fun OffNotice(access: AccessState, onTurnOn: () -> Unit) {
     val colors = Finito.colors
+    val stopped = access == AccessState.Stopped
     Row(
         Modifier.fillMaxWidth().padding(top = 20.dp).press(onClick = onTurnOn).clip(RoundedCornerShape(26.dp)).background(colors.dot)
             .padding(horizontal = 22.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Words(stringResource(R.string.home_off), Type.option, color = colors.onDot)
-            Words(stringResource(R.string.home_off_hint), Type.small, Modifier.padding(top = 2.dp), color = colors.onDotSoft)
+            Words(stringResource(if (stopped) R.string.home_stopped else R.string.home_off), Type.option, color = colors.onDot)
+            Words(stringResource(if (stopped) R.string.home_stopped_hint else R.string.home_off_hint), Type.small, Modifier.padding(top = 2.dp), color = colors.onDotSoft)
         }
-        Words(stringResource(R.string.home_turn_on), Type.action, color = colors.onDot)
+        Words(stringResource(if (stopped) R.string.home_fix else R.string.home_turn_on), Type.action, color = colors.onDot)
     }
 }
 

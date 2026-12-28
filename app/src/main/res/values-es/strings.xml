@@ -95,6 +95,9 @@
     <string name="ready_home">Ir a Finito</string>
     <string name="home_today">en videos cortos hoy</string>
     <string name="home_endings_none">El feed aún no tuvo que terminar hoy.</string>
+    <string name="home_stopped">Finito se detuvo.</string>
+    <string name="home_stopped_hint">En accesibilidad, apaga y vuelve a encender Finito.</string>
+    <string name="home_fix">Abrir</string>
     <string name="home_off">Finito está apagado.</string>
     <string name="home_off_hint">Sin accesibilidad, ningún feed termina.</string>
     <string name="home_turn_on">Activar</string>
