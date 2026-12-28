@@ -1,6 +1,7 @@
 package io.github.crispinzz.finito.ui.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,10 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import io.github.crispinzz.finito.R
 import io.github.crispinzz.finito.data.Store
 import io.github.crispinzz.finito.ui.parts.press
@@ -56,6 +60,14 @@ fun Onboarding(store: Store, onDone: () -> Unit) {
     val next = { go(index + 1) }
     val back = { go(index - 1) }
     BackHandler(enabled = index > 0, onBack = back)
+
+    val view = LocalView.current
+    val activity = LocalActivity.current
+    DisposableEffect(flood) {
+        val bars = activity?.let { WindowCompat.getInsetsController(it.window, view) }
+        bars?.isAppearanceLightStatusBars = flood != Flood.None
+        onDispose { bars?.isAppearanceLightStatusBars = false }
+    }
 
     Box(Modifier.fillMaxSize().background(Finito.colors.paper)) {
         AnimatedContent(
