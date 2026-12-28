@@ -48,7 +48,7 @@ class GatekeeperTest {
     }
 
     @Test fun `leaving resets the shared video`() {
-        gate.onVideos(shared, at(0)); gate.onSwipe(); gate.onGone()
+        gate.onVideos(shared, at(0)); gate.onSwipe(); gate.onGone(1_000)
         assertEquals(Verdict.Allow, gate.onVideos(shared, at(9)))
     }
 
@@ -61,5 +61,19 @@ class GatekeeperTest {
         plan = Plan(goalMinutes = 30, nightStart = 22 * 60)
         assertEquals(Verdict.Allow, gate.onVideos(feed, at(0)))
         assertEquals(Verdict.End(Ending.Night), gate.onVideos(feed, at(1, minute = 23 * 60)))
+    }
+
+    @Test fun `coming straight back does not reopen a video that ended`() {
+        gate.onVideos(shared, at(0)); gate.onSwipe(); gate.onVideos(shared, at(1))
+        gate.onGone(2_000)
+        assertEquals(Verdict.End(Ending.SharedVideoOver), gate.onVideos(shared, at(30)))
+        gate.onGone(31_000)
+        assertEquals(Verdict.Allow, gate.onVideos(shared, at(200)))
+    }
+
+    @Test fun `after leaving through the cover a new video may play`() {
+        gate.onVideos(shared, at(0)); gate.onSwipe(); gate.onVideos(shared, at(1))
+        gate.onGone(2_000); gate.onLeft()
+        assertEquals(Verdict.Allow, gate.onVideos(shared, at(5)))
     }
 }

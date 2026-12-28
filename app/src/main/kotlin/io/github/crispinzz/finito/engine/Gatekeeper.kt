@@ -23,15 +23,21 @@ class Gatekeeper(
 ) {
     private var visit: Platform? = null
     private var sharedVideoSeen = false
+    private var goneAt: Long? = null
+    private var sharedOver = false
     private var lastTick = 0L
     private var carryMillis = 0L
 
     fun onVideos(sighting: Sighting, now: Moment): Verdict {
         val platform = sighting.platform
-        if (visit != platform) begin(platform, now)
+        val away = goneAt?.let { now.millis - it } ?: 0
+        // Coming straight back to a video that already ended is the same visit, not a new video someone sent.
+        if (visit != platform || away > (if (sharedOver) RETURN_MILLIS else 0)) begin(platform, now)
+        goneAt = null
         if (!isOn(platform)) return Verdict.Allow
 
         val verdict = judge(sighting, now)
+        sharedOver = verdict == Verdict.End(Ending.SharedVideoOver)
         if (verdict == Verdict.Allow) count(platform, now) else lastTick = now.millis
         return verdict
     }
@@ -40,14 +46,17 @@ class Gatekeeper(
     fun onSwipe() { sharedVideoSeen = true }
 
     /** Short videos are no longer on screen. */
-    fun onGone() {
-        visit = null
-        sharedVideoSeen = false
+    fun onGone(millis: Long) {
+        if (goneAt == null) goneAt = millis
     }
+
+    /** The person chose to leave through the cover, so whatever they open next is a new visit. */
+    fun onLeft() { visit = null }
 
     private fun begin(platform: Platform, now: Moment) {
         visit = platform
         sharedVideoSeen = false
+        sharedOver = false
         lastTick = now.millis
         carryMillis = 0
     }
@@ -76,5 +85,8 @@ class Gatekeeper(
         if (elapsed >= 1000) addSeconds(platform, now.day, (elapsed / 1000).toInt())
     }
 
-    private companion object { const val MAX_GAP_MILLIS = 5_000L }
+    private companion object { 
+        const val MAX_GAP_MILLIS = 5_000L
+        const val RETURN_MILLIS = 120_000L
+    }
 }
