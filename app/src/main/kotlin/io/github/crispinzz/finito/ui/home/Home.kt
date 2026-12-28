@@ -55,8 +55,8 @@ fun Home(store: Store, onSettings: () -> Unit, onLoosen: (() -> Unit) -> Unit) {
 
     Box(Modifier.fillMaxSize().background(colors.paper), Alignment.TopCenter) {
         Column(
-            Modifier.widthIn(max = 560.dp).fillMaxSize().verticalScroll(rememberScrollState())
-                .statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
+            Modifier.statusBarsPadding().widthIn(max = 560.dp).fillMaxSize().verticalScroll(rememberScrollState())
+                .navigationBarsPadding().padding(horizontal = 28.dp),
         ) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Words(

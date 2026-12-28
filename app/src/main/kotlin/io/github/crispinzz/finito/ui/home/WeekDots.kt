@@ -25,6 +25,7 @@ import java.time.format.TextStyle
 import kotlin.math.ceil
 
 private const val STACK = 8
+private val CELL = 16.dp
 
 /** Minutes per dot, chosen so the busiest day fits in the stack. */
 fun minutesPerDot(minutes: List<Int>): Int {
@@ -36,6 +37,8 @@ fun minutesPerDot(minutes: List<Int>): Int {
 @Composable
 fun WeekDots(today: LocalDate, minutes: List<Int>, modifier: Modifier = Modifier) {
     val unit = minutesPerDot(minutes)
+    // Only as tall as the busiest day, so a quiet week takes little room.
+    val tallest = maxOf(2, minutes.maxOf { ceil(it / unit.toFloat()).toInt() })
     val colors = Finito.colors
     val locale = LocalConfiguration.current.locales[0]
     val res = resources()
@@ -44,8 +47,8 @@ fun WeekDots(today: LocalDate, minutes: List<Int>, modifier: Modifier = Modifier
             val date = today.minusDays((minutes.lastIndex - i).toLong())
             val spoken = "${date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)}: ${res.duration(amount)}"
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = spoken }, horizontalAlignment = Alignment.CenterHorizontally) {
-                Canvas(Modifier.fillMaxWidth().height(128.dp)) {
-                    val cell = size.height / STACK
+                Canvas(Modifier.fillMaxWidth().height(CELL * tallest)) {
+                    val cell = CELL.toPx()
                     val dots = ceil(amount / unit.toFloat()).toInt()
                     repeat(maxOf(dots, 1)) { level ->
                         val at = Offset(size.width / 2, size.height - (level + 0.5f) * cell)
