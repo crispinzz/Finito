@@ -1,6 +1,6 @@
-# SocialLite
+# Finito
 
-> Nome provisório.
+> O feed infinito acaba aqui.
 
 App Android gratuito para usar as redes sociais sem cair na rolagem infinita de vídeos curtos.
 
