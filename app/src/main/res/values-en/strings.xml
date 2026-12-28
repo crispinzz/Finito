@@ -69,8 +69,8 @@
     <string name="night_label">Night starts</string>
     <string name="night_none">I don\'t want this rule</string>
     <string name="pact_title">So this is the deal.</string>
-    <string name="pact_apps">%1$s end after %2$s a day.</string>
-    <string name="pact_apps_none">%1$s have no endless feed anymore.</string>
+    <string name="pact_apps">Up to %2$s a day in each: %1$s.</string>
+    <string name="pact_apps_none">No endless feed in: %1$s.</string>
     <string name="pact_ease">The limit gets there in %1$d days.</string>
     <string name="pact_night">After %1$s, nothing.</string>
     <string name="pact_then">Instead, I will %1$s.</string>
@@ -88,6 +88,8 @@
     <string name="access_blocked">Switch greyed out? Allow restricted settings</string>
     <string name="access_later">Do it later</string>
     <string name="ready_title">Done.</string>
+    <string name="ready_off_title">Almost.</string>
+    <string name="ready_off_body">Your choices are saved. Turn on accessibility so the feed really ends.</string>
     <string name="ready_body">Open %1$s and try to scroll. It\'s the best way to see it.</string>
     <string name="ready_test">Try it on %1$s</string>
     <string name="ready_home">Go to Finito</string>

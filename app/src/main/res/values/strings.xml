@@ -70,8 +70,8 @@
     <string name="night_label">Início da noite</string>
     <string name="night_none">Não quero essa regra</string>
     <string name="pact_title">Então fica assim.</string>
-    <string name="pact_apps">%1$s acabam em %2$s por dia.</string>
-    <string name="pact_apps_none">%1$s não têm mais feed infinito.</string>
+    <string name="pact_apps">Até %2$s por dia em cada um: %1$s.</string>
+    <string name="pact_apps_none">Sem feed infinito em: %1$s.</string>
     <string name="pact_ease">O limite chega lá em %1$d dias.</string>
     <string name="pact_night">Depois das %1$s, nada.</string>
     <string name="pact_then">No lugar, eu vou %1$s.</string>
@@ -89,6 +89,8 @@
     <string name="access_blocked">Chave apagada? Libere as configurações restritas</string>
     <string name="access_later">Fazer depois</string>
     <string name="ready_title">Pronto.</string>
+    <string name="ready_off_title">Quase.</string>
+    <string name="ready_off_body">Suas escolhas estão salvas. Falta ligar a acessibilidade para o feed acabar de verdade.</string>
     <string name="ready_body">Abra o %1$s e tente rolar. É o melhor jeito de ver.</string>
     <string name="ready_test">Testar no %1$s</string>
     <string name="ready_home">Ir para o Finito</string>

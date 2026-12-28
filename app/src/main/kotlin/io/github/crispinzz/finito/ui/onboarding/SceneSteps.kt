@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -47,6 +48,7 @@ import io.github.crispinzz.finito.ui.parts.QuietButton
 import io.github.crispinzz.finito.ui.parts.clock
 import io.github.crispinzz.finito.ui.parts.duration
 import io.github.crispinzz.finito.ui.parts.installed
+import io.github.crispinzz.finito.ui.parts.press
 import io.github.crispinzz.finito.ui.parts.rememberAccess
 import io.github.crispinzz.finito.ui.parts.resources
 import io.github.crispinzz.finito.ui.parts.sentenceList
@@ -203,7 +205,11 @@ fun AccessStep(onNext: () -> Unit) {
         Title(stringResource(R.string.access_title), stringResource(R.string.access_body))
         WhatItSees()
         Words(stringResource(R.string.access_how), Type.body, Modifier.padding(top = 28.dp))
-        QuietButton(stringResource(R.string.access_blocked), { Access.openAppInfo(context) }, Modifier.padding(top = 8.dp))
+        Words(
+            stringResource(R.string.access_blocked), Type.body,
+            Modifier.padding(top = 8.dp).press { Access.openAppInfo(context) }.heightIn(min = 48.dp).padding(vertical = 10.dp),
+            color = Finito.colors.soft,
+        )
     }
 }
 
@@ -230,9 +236,13 @@ fun ReadyStep(store: Store, onDone: () -> Unit) {
             QuietButton(stringResource(R.string.ready_home), ::finish)
         } else MainButton(stringResource(R.string.ready_home), ::finish)
     }) {
-        Words(stringResource(R.string.ready_title), Type.number, Modifier.padding(top = 96.dp))
+        Words(stringResource(if (on) R.string.ready_title else R.string.ready_off_title), Type.number, Modifier.padding(top = 96.dp))
         Words(
-            if (on && target != null) stringResource(R.string.ready_body, target.label) else stringResource(R.string.home_off_hint),
+            when {
+                !on -> stringResource(R.string.ready_off_body)
+                target != null -> stringResource(R.string.ready_body, target.label)
+                else -> stringResource(R.string.apps_hint)
+            },
             Type.option, Modifier.padding(top = 20.dp), color = Finito.colors.soft,
         )
     }
