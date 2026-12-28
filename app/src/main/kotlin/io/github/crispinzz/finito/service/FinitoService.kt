@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,13 @@ class FinitoService : AccessibilityService() {
     private val swipes = SwipeSense()
     private var sighting: Sighting? = null
     private var sightedAt = 0L
+    /** Kept for a while after the player leaves the screen, in case it comes back as a miniature. */
+    private var lastSeen: Sighting? = null
+    private var lastSeenAt = 0L
+    private var leaving = false
+    private var feedTappedAt = -FEED_OPENS
+    /** The feed was opened by its own tab, so it is endless even if the app shows it like a single video. */
+    private var inFeed = false
     private var listening = false
     /** When the next look is due, or null when none is planned. */
     private var lookAt: Long? = null
@@ -78,7 +86,13 @@ class FinitoService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && movesPlayer(event) && swipes.onScroll(event.eventTime)) gate.onSwipe()
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && tapsFeed(event)) feedTappedAt = SystemClock.uptimeMillis()
         lookWithin(EVENT_DELAY)
+    }
+
+    private fun tapsFeed(event: AccessibilityEvent): Boolean {
+        val platform = Platform.ofPackage(event.packageName) ?: return false
+        return Detector.opensFeed(platform, event.contentDescription?.toString() ?: return false)
     }
 
     override fun onInterrupt() = Unit
@@ -102,26 +116,60 @@ class FinitoService : AccessibilityService() {
 
     private fun look() {
         lookAt = null
-        val (platform, screen) = currentScreen() ?: return gone()
+        val (platform, screen) = currentScreen() ?: return if (inMiniature()) Unit else gone()
         // Some apps send one event when they open and none when the video appears, so keep looking while one is in
         // front. A look takes a few milliseconds and the loop stops as soon as another app takes over.
         lookWithin(WATCH_DELAY)
-        val seen = Detector.find(platform, screen) ?: return gone()
+        val found = Detector.find(platform, screen)
+        if (found == null) {
+            if (lastSeen?.platform != platform) { if (inMiniature()) return } else lastSeen = null // Its ordinary videos may shrink freely.
+            return gone()
+        }
+        if (sighting?.platform != platform) inFeed = false
+        if (SystemClock.uptimeMillis() - feedTappedAt < FEED_OPENS) inFeed = true
+        val seen = if (inFeed) found.copy(endless = true) else found
+        lastSeen = seen
+        lastSeenAt = SystemClock.uptimeMillis()
         if (sighting?.platform != platform) sightedAt = SystemClock.uptimeMillis()
         sighting = seen
 
-        val now = Moment(System.currentTimeMillis(), Store.today(), LocalTime.now().toSecondOfDay() / 60)
+        val now = now()
         when (val verdict = gate.onVideos(seen, now)) {
             Verdict.Allow -> curtain.hide()
             is Verdict.End -> if (curtain.show(seen, verdict.reason, store.choices.intention)) store.addEnding(now.day)
         }
     }
 
+    private fun now() = Moment(System.currentTimeMillis(), Store.today(), LocalTime.now().toSecondOfDay() / 60)
+
     private fun gone() {
         sighting = null
         swipes.reset()
-        gate.onGone()
+        gate.onGone(System.currentTimeMillis())
         curtain.hide()
+    }
+
+    /**
+     * A feed that shrinks into a miniature is still the feed: it counts time and it ends. Miniatures of other videos
+     * are none of our business, so this only follows a player that was on screen a moment ago.
+     */
+    private fun inMiniature(): Boolean {
+        val feed = lastSeen ?: return false
+        val root = windows.filter { it.isInPictureInPictureMode }.firstNotNullOfOrNull { window ->
+            window.root?.takeIf { Platform.ofPackage(it.packageName) == feed.platform }
+        }
+        if (root == null) {
+            // The miniature takes a moment to appear after the app leaves the screen.
+            if (SystemClock.uptimeMillis() - lastSeenAt > MINIATURE_WAIT) lastSeen = null else lookWithin(MINIATURE_DELAY)
+            return false
+        }
+        lastSeenAt = SystemClock.uptimeMillis()
+        leaving = false // Going back only shrank the feed.
+        sighting = null
+        curtain.hide()
+        if (gate.onVideos(feed, now()) is Verdict.End) root.performAction(AccessibilityNodeInfo.ACTION_DISMISS)
+        lookWithin(WATCH_DELAY)
+        return true
     }
 
     private fun currentScreen(): Pair<Platform, NodeScreen>? {
@@ -154,9 +202,13 @@ class FinitoService : AccessibilityService() {
         val screen = currentScreen()?.second
         val opened = seen != null && seen.endless && screen != null && Exits.open(seen.platform, screen)
         if (!opened) {
+            leaving = true
             performGlobalAction(GLOBAL_ACTION_BACK)
             // Going back can land on another video. Leaving must always work, so the next step is the home screen.
-            handler.postDelayed({ if (curtain.isUp) performGlobalAction(GLOBAL_ACTION_HOME) }, LEAVE_PATIENCE)
+            handler.postDelayed({ 
+                if (curtain.isUp) performGlobalAction(GLOBAL_ACTION_HOME) else if (leaving) gate.onLeft()
+                leaving = false
+            }, LEAVE_PATIENCE)
         }
         lookWithin(EVENT_DELAY)
     }
@@ -169,6 +221,9 @@ class FinitoService : AccessibilityService() {
         private const val EVENT_DELAY = 120L
         private const val WATCH_DELAY = 700L
         private const val SETTLE = 900L
+        private const val FEED_OPENS = 4_000L
+        private const val MINIATURE_DELAY = 250L
+        private const val MINIATURE_WAIT = 4_000L
         private const val LEAVE_PATIENCE = 1_300L
     }
 }
