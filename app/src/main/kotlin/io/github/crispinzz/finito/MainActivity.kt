@@ -54,7 +54,8 @@ private fun App(store: Store) {
             gated -> LoosenGate(onLoosen = { waiting?.invoke(); waiting = null }, onKeep = { waiting = null })
             shown == Place.Questions -> Onboarding(store) { place = Place.Home }
             shown == Place.Home -> Home(store, onSettings = { place = Place.Settings }, onLoosen = { waiting = it })
-            else -> SettingsScreen(store, onLoosen = { waiting = it }, onRestart = { place = Place.Questions }, onClose = { place = Place.Home })
+            // Answering again can loosen any rule, so it asks for the same patience.
+            else -> SettingsScreen(store, onLoosen = { waiting = it }, onRestart = { waiting = { place = Place.Questions } }, onClose = { place = Place.Home })
         }
     }
 }
