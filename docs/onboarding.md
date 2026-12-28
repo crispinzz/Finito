@@ -16,7 +16,7 @@ Doze passos, e mais um em celulares Xiaomi. Nenhum pede conta, e-mail ou pagamen
 | Ritmo | De uma vez, 7 ou 14 dias | Oferece um começo possível |
 | Noite | A hora em que o dia acaba | Opcional |
 | Trato | Segurar o ponto para confirmar | Um gesto com peso, que resume o que foi decidido |
-| Chave | A permissão de acessibilidade | Explica o que vê e o que não faz antes de pedir |
+| Chave | A permissão de acessibilidade | Explica o que vê e o que não faz antes de pedir. Se a pessoa volta sem ligar, mostra como liberar as configurações restritas |
 | Para não cair | Início automático, só em Xiaomi e só se estiver desligado | Sem isso o bloqueio para sozinho |
 | Pronto | Testar agora | A primeira vitória vem em segundos |
 

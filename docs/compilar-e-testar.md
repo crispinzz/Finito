@@ -7,7 +7,7 @@ Precisa do Android Studio (que já traz o Java) e do SDK 36. Funciona a partir d
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Depois, ligue o Finito em Configurações > Acessibilidade. Se a chave estiver apagada, abra as informações do app e libere as configurações restritas.
+Depois, ligue o Finito em Configurações > Acessibilidade. Se ele estiver cinza, siga [estes passos](../README.pt-BR.md#o-finito-está-cinza-na-acessibilidade).
 
 ## Testes das regras
 

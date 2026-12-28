@@ -43,12 +43,35 @@ These apps change often. If one stops being recognised, please open an issue.
 
 ## Install
 
-1. Download the APK from [Releases](https://github.com/crispinzz/Finito/releases/latest) on Android 8 or later, and open it.
+1. Download the APK from [Releases](https://github.com/crispinzz/Finito/releases/latest) on Android 8 or later, and open it. Blocked? See [below](#play-protect-blocked-it).
 2. Answer a few questions.
-3. Turn on Finito under **Settings > Accessibility**. If the switch is greyed out, open Finito's app info and allow restricted settings.
+3. Turn on Finito under **Settings > Accessibility > Downloaded apps**. Greyed out? See [below](#finito-is-greyed-out-in-accessibility).
 4. On Xiaomi phones, also turn on **autostart**. Without it the system can stop Finito in the background.
 
 This is an early version, tested on one phone.
+
+### Finito is greyed out in accessibility
+
+From Android 13 on, the system can lock this switch for apps installed outside a store. To unlock it:
+
+1. In accessibility, **tap the greyed out Finito** and close the warning. The option in step 3 only appears after this.
+2. Open **Settings > Apps > Finito**, the app info page.
+3. Turn on **Allow restricted settings**. It is under the three dots or, on some Xiaomi phones, at the end of the page.
+4. Go back to accessibility and turn on Finito. Xiaomi shows a danger warning with a countdown before you can confirm.
+
+This permission is powerful, because it lets an app read the screen. Only unlock it for apps you trust. See [what Finito sees](docs/privacidade.md) (Portuguese).
+
+### Play Protect blocked it
+
+In some countries, Google [blocks apps downloaded with a browser](https://developers.google.com/android/play-protect/warning-dev-guidance) that ask for accessibility. It happened in our test, in Brazil, and the screen has no way to continue. Don't turn off Play Protect because of this.
+
+You can install from a computer, with [USB debugging](https://developer.android.com/studio/debug/dev-options) on and [adb](https://developer.android.com/tools/releases/platform-tools):
+
+```
+adb install Finito.apk
+```
+
+Turn USB debugging off afterwards.
 
 ## Build
 
