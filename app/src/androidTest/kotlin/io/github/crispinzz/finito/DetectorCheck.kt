@@ -33,7 +33,9 @@ class DetectorCheck {
         for (window in automation.windows) {
             val bounds = Rect().also(window::getBoundsInScreen)
             val root = window.root
-            out.append("window layer=${window.layer} type=${window.type} ${bounds.toShortString()} ${root?.packageName}\n")
+            out.append("window layer=${window.layer} type=${window.type} ${bounds.toShortString()} ${root?.packageName}")
+            if (window.isInPictureInPictureMode) out.append(" miniature, actions=${root?.actionList?.map { it.id to it.label }}")
+            out.append('\n')
             val platform = Platform.ofPackage(root?.packageName) ?: continue
             val screen = NodeScreen(root!!, size.widthPixels, size.heightPixels, platform.idPrefix ?: root.packageName.toString())
             val start = SystemClock.elapsedRealtime()
