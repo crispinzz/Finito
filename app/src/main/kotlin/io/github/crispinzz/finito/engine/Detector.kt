@@ -21,7 +21,8 @@ object Detector {
         }
 
         Platform.YouTube -> player(platform, screen, "reel_recycler") {
-            screen.withLabel(setOf("Shorts")).any(Element::selected)
+            // A Short opened from a link also selects the tab, but it has a way back and the tab does not.
+            screen.withLabel(setOf("Shorts")).any(Element::selected) && screen.withLabel(YOUTUBE_BACK).isEmpty()
         }
 
         Platform.TikTok -> player(platform, screen, "long_press_layout") {
@@ -49,6 +50,7 @@ object Detector {
     private fun Element.fills(screen: Screen) =
         box.height >= screen.height * MIN_HEIGHT && box.width >= screen.width * MIN_WIDTH
 
+    private val YOUTUBE_BACK = setOf("Navegar para cima", "Navigate up", "Navegar hacia arriba", "Desplazarse hacia arriba")
     private val TIKTOK_FEEDS = setOf("Para você", "For You", "Seguindo", "Following", "Amigos", "Friends", "Explorar", "Explore", "Para ti", "Siguiendo")
     private val FACEBOOK_PLAYERS = setOf("Reels tab details", "Reel details", "Detalhes da aba Reels", "Detalhes do reel", "Detalles del reel")
     private val FACEBOOK_TAB = setOf("Reels, tab", "Reels, aba", "Reels, guia", "Reels, pestaña")
