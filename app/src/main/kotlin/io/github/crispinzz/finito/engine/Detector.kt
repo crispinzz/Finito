@@ -21,7 +21,8 @@ object Detector {
         }
 
         Platform.YouTube -> player(platform, screen, "reel_recycler") {
-            // A Short opened from a link also selects the tab, but it has a way back and the tab does not.
+            // A Short opened from a link also selects the tab, but it has a way back. The tab has one too when another
+            // page is open below it, which is why a tap on the tab counts as well: see [opensFeed].
             screen.withLabel(setOf("Shorts")).any(Element::selected) && screen.withLabel(YOUTUBE_BACK).isEmpty()
         }
 
@@ -41,6 +42,9 @@ object Detector {
             .firstOrNull { it.fills(screen) }
             ?.let { Sighting(platform, it.box, screen.withLabel(FACEBOOK_TAB, prefix = true).any(Element::selected)) }
     }
+
+    /** Whether a tap on something with this label opens the endless feed, however the app then presents it. */
+    fun opensFeed(platform: Platform, label: String): Boolean = platform == Platform.YouTube && label == "Shorts"
 
     private inline fun player(platform: Platform, screen: Screen, id: String, endless: () -> Boolean): Sighting? {
         val element = screen.withId(id).firstOrNull { it.fills(screen) } ?: return null

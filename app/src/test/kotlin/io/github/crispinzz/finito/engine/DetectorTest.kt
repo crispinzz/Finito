@@ -47,6 +47,12 @@ class DetectorTest {
         assertFalse(Detector.find(Platform.YouTube, Fake(ids, labels))!!.endless)
     }
 
+    @Test fun `only the shorts tab opens the feed`() {
+        assertTrue(Detector.opensFeed(Platform.YouTube, "Shorts"))
+        assertFalse(Detector.opensFeed(Platform.YouTube, "Início"))
+        assertFalse(Detector.opensFeed(Platform.Instagram, "Shorts"))
+    }
+
     @Test fun `tiktok and kwai feeds are found`() {
         val tiktok = Fake(mapOf("long_press_layout" to listOf(Element(Box(0, 0, 1268, 2532)))), mapOf("Para você" to tab.copy(selected = true)))
         assertTrue(Detector.find(Platform.TikTok, tiktok)!!.endless)
