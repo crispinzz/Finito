@@ -52,7 +52,7 @@ fun WeekDots(today: LocalDate, minutes: List<Int>, modifier: Modifier = Modifier
                     val dots = ceil(amount / unit.toFloat()).toInt()
                     repeat(maxOf(dots, 1)) { level ->
                         val at = Offset(size.width / 2, size.height - (level + 0.5f) * cell)
-                        drawCircle(if (level < dots) colors.spark else colors.line, cell * if (level < dots) 0.36f else 0.18f, at)
+                        drawCircle(if (level < dots) colors.dot else colors.line, cell * if (level < dots) 0.36f else 0.18f, at)
                     }
                 }
                 Words(
