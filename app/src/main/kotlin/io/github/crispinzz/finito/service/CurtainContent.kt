@@ -88,7 +88,7 @@ private fun Ending.detail() = when (this) {
 }
 
 private fun Platform.exitLabel() = when (this) {
-    Platform.Instagram, Platform.TikTok -> R.string.exit_messages
+    Platform.Instagram, Platform.TikTok, Platform.Kwai -> R.string.exit_messages
     Platform.YouTube -> R.string.exit_home
     else -> R.string.exit_leave
 }

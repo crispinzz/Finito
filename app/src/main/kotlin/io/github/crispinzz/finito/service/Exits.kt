@@ -12,6 +12,7 @@ object Exits {
             Platform.Instagram -> screen.nodesWithId("direct_tab").firstOrNull()
             Platform.YouTube -> screen.nodesWithLabel(setOf("Início", "Home", "Inicio", "Principal")).firstOrNull()
             Platform.TikTok -> screen.nodesWithLabel(setOf("Mensagens", "Caixa de entrada", "Inbox", "Mensajes", "Bandeja de entrada"), prefix = true).firstOrNull()
+            Platform.Kwai -> screen.nodesWithId("id_home_bottom_tab_message").firstOrNull()
             else -> null
         }
         return node != null && click(node)
