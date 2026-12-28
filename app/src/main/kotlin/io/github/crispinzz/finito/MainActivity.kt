@@ -1,5 +1,6 @@
 package io.github.crispinzz.finito
 
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -33,6 +34,8 @@ class MainActivity : ComponentActivity() {
         // The app is always black, whatever the system theme is.
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
+        // Some phones stop an app when its card is swiped away, and the block would stop with it. No card, no accident.
+        getSystemService(ActivityManager::class.java).appTasks.forEach { it.setExcludeFromRecents(true) }
         setContent { FinitoTheme { App(Store.of(this)) } }
     }
 }
@@ -55,7 +58,8 @@ private fun App(store: Store) {
             shown == Place.Questions -> Onboarding(store) { place = Place.Home }
             shown == Place.Home -> Home(store, onSettings = { place = Place.Settings }, onLoosen = { waiting = it })
             // Answering again can loosen any rule, so it asks for the same patience.
-            else -> SettingsScreen(store, onLoosen = { waiting = it }, onRestart = { waiting = { place = Place.Questions } }, onClose = { place = Place.Home })
+            else -> SettingsScreen(store, onLoosen = { waiting = it }, onRestart = { waiting = { place = Place.Questions } },
+                onErase = { waiting = { store.eraseEverything(); place = Place.Questions } }, onClose = { place = Place.Home })
         }
     }
 }

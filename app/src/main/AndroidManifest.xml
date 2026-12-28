@@ -11,6 +11,7 @@
         <package android:name="com.twitter.android" />
         <package android:name="com.snapchat.android" />
         <package android:name="com.kwai.video" />
+        <package android:name="com.miui.securitycenter" />
     </queries>
 
     <application
@@ -23,6 +24,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
