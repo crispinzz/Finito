@@ -33,14 +33,18 @@ class ScreenProbe {
         val out = StringBuilder("\n")
         val root = automation.rootInActiveWindow
         if (root == null) out.append("no active window\n") else {
-            out.append("package ${root.packageName}\n")
+            app = root.packageName.toString()
+            out.append("package $app\n")
             walk(root, 0, out)
         }
         instrumentation.sendStatus(0, Bundle().apply { putString("stream", out.toString()) })
     }
 
+    /** Ids are shown whole when their prefix is not the app's own package, since lookups need it. */
+    private var app = ""
+
     private fun walk(node: AccessibilityNodeInfo, depth: Int, out: StringBuilder) {
-        val id = node.viewIdResourceName?.substringAfter("/")
+        val id = node.viewIdResourceName?.removePrefix("$app:id/")
         val description = node.contentDescription?.toString()
             ?.takeIf { it.length <= 28 && (node.isClickable || node.isSelected) }
         val flags = buildString {
