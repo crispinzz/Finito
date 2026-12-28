@@ -48,8 +48,10 @@ fun YearScene(time: () -> Float, lostDays: Int, field: Rect, modifier: Modifier 
         val centre = field.center
         val flood = Motion.In.transform(phase(t, YearTiming.FLOOD, YearTiming.COVERED))
 
-        if (flood < 1f) repeat(DAYS) { day ->
+        // Kept days first, so the lost ones fly over them.
+        if (flood < 1f) for (pass in 0..1) repeat(DAYS) { day ->
             val lost = rank[day] < lostDays
+            if (lost != (pass == 1)) return@repeat
             val home = origin + Offset((day % columns + 0.5f) * cell, (day / columns + 0.5f) * cell)
             val appear = Motion.Out.transform(phase(t, day / 365f * 0.9f, day / 365f * 0.9f + 0.4f))
             if (!lost) {
