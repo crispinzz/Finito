@@ -16,7 +16,7 @@ Testes feitos em um Xiaomi com Android 17 (SDK 37), em 28/12/2026, com os apps e
 | X | `VideoTab` | nunca: trata tudo como vídeo solto | **Não testado** |
 | Snapchat | `spotlight_container` | sempre | **Não testado** |
 
-Os três últimos aparecem como "Em teste" no app quando estão instalados. "Testado" cobre abrir o feed e ver a cortina. O caminho completo de link, deslize, miniatura e volta foi testado só no YouTube.
+Os três últimos aparecem como "Em teste" no app quando estão instalados. "Testado" cobre abrir o feed e ver a cortina. O caminho completo de link, deslize, miniatura e volta foi testado só no YouTube. O link e o deslize também foram conferidos com o YouTube em inglês, em um emulador com Android 16.
 
 ## Armadilhas encontradas
 
