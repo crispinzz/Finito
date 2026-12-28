@@ -7,6 +7,8 @@ enum class Platform(
     val videos: String,
     val packages: Set<String>,
     val verified: Boolean,
+    /** Prefix of the app's view ids, when it is not simply its package name. */
+    val idPrefix: String? = null,
 ) {
     Instagram("instagram", "Instagram", "Reels", setOf("com.instagram.android"), true),
     YouTube("youtube", "YouTube", "Shorts", setOf("com.google.android.youtube"), true),
@@ -14,7 +16,7 @@ enum class Platform(
     Facebook("facebook", "Facebook", "Reels", setOf("com.facebook.katana"), false),
     X("x", "X", "Vídeos em sequência", setOf("com.twitter.android"), false),
     Snapchat("snapchat", "Snapchat", "Spotlight", setOf("com.snapchat.android"), false),
-    Kwai("kwai", "Kwai", "Vídeos", setOf("com.kwai.video"), true);
+    Kwai("kwai", "Kwai", "Vídeos", setOf("com.kwai.video"), true, idPrefix = "com.kwai.video.basis");
 
     companion object {
         private val byPackage = entries.flatMap { p -> p.packages.map { it to p } }.toMap()

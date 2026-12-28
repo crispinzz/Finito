@@ -29,7 +29,7 @@ object Detector {
         }
 
         Platform.Kwai -> player(platform, screen, "slide_play_view_pager") {
-            screen.withId("consume_tab_text").isNotEmpty()
+            screen.withId("id_home_bottom_tab_home").isNotEmpty()
         }
 
         Platform.Snapchat -> player(platform, screen, "spotlight_container") { true }

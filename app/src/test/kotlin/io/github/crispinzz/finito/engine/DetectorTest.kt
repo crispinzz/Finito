@@ -44,8 +44,16 @@ class DetectorTest {
     @Test fun `tiktok and kwai feeds are found`() {
         val tiktok = Fake(mapOf("long_press_layout" to listOf(Element(Box(0, 0, 1268, 2532)))), mapOf("Para você" to tab.copy(selected = true)))
         assertTrue(Detector.find(Platform.TikTok, tiktok)!!.endless)
-        val kwai = Fake(mapOf("slide_play_view_pager" to listOf(Element(Box(0, 0, 1268, 2513))), "consume_tab_text" to listOf(tab)))
+        val kwai = Fake(mapOf("slide_play_view_pager" to listOf(Element(Box(0, 0, 1268, 2513))), "id_home_bottom_tab_home" to listOf(tab)))
         assertTrue(Detector.find(Platform.Kwai, kwai)!!.endless)
+    }
+
+    @Test fun `a floating sticker does not hide the app below it`() {
+        val app = Pane("kwai", Box(0, 0, 1268, 2756), layer = 0)
+        val sticker = Pane("sticker", Box(0, 368, 337, 736), layer = 1)
+        assertEquals("kwai", listOf(sticker, app).inUse(1268, 2756))
+        val other = Pane("other", Box(0, 0, 1268, 2756), layer = 2)
+        assertEquals("other", listOf(app, sticker, other).inUse(1268, 2756))
     }
 
     @Test fun `a small preview is not a player`() =

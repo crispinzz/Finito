@@ -11,6 +11,7 @@ class NodeScreen(
     private val root: AccessibilityNodeInfo,
     override val width: Int,
     override val height: Int,
+    private val idPrefix: String = root.packageName.toString(),
 ) : Screen {
 
     override fun withId(id: String): List<Element> = nodesWithId(id).map(::element)
@@ -19,7 +20,7 @@ class NodeScreen(
         nodesWithLabel(labels, prefix).map(::element)
 
     fun nodesWithId(id: String): List<AccessibilityNodeInfo> {
-        val found = root.findAccessibilityNodeInfosByViewId("${root.packageName}:id/$id").orEmpty()
+        val found = root.findAccessibilityNodeInfosByViewId("$idPrefix:id/$id").orEmpty()
             .filter { it.isVisibleToUser }
         if (found.isNotEmpty()) return found
         // Compose tags have no package prefix, and the lookup above does not see them.

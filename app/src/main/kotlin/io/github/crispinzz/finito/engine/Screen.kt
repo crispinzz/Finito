@@ -23,3 +23,13 @@ interface Screen {
     /** Visible elements whose accessibility label is, or starts with, one of [labels]. */
     fun withLabel(labels: Set<String>, prefix: Boolean = false): List<Element>
 }
+
+/** One window of the screen. Higher layers are drawn on top. */
+data class Pane<T>(val content: T, val box: Box, val layer: Int)
+
+/**
+ * The window people are actually using. Apps float stickers and mini players in windows of their own,
+ * and those sit above the videos, so small windows do not count.
+ */
+fun <T> List<Pane<T>>.inUse(screenWidth: Int, screenHeight: Int): T? =
+    filter { it.box.width >= screenWidth * 0.9f && it.box.height >= screenHeight * 0.5f }.maxByOrNull { it.layer }?.content
