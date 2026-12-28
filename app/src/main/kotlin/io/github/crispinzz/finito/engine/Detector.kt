@@ -49,7 +49,7 @@ object Detector {
     private fun Element.fills(screen: Screen) =
         box.height >= screen.height * MIN_HEIGHT && box.width >= screen.width * MIN_WIDTH
 
-    private val TIKTOK_FEEDS = setOf("Para você", "For You", "Seguindo", "Following", "Amigos", "Friends", "Explorar", "Explore")
-    private val FACEBOOK_PLAYERS = setOf("Reels tab details", "Reel details", "Detalhes da aba Reels", "Detalhes do reel")
-    private val FACEBOOK_TAB = setOf("Reels, tab", "Reels, aba", "Reels, guia")
+    private val TIKTOK_FEEDS = setOf("Para você", "For You", "Seguindo", "Following", "Amigos", "Friends", "Explorar", "Explore", "Para ti", "Siguiendo")
+    private val FACEBOOK_PLAYERS = setOf("Reels tab details", "Reel details", "Detalhes da aba Reels", "Detalhes do reel", "Detalles del reel")
+    private val FACEBOOK_TAB = setOf("Reels, tab", "Reels, aba", "Reels, guia", "Reels, pestaña")
 }
