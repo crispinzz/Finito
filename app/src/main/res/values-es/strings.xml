@@ -87,6 +87,11 @@
     <string name="access_open">Abrir accesibilidad</string>
     <string name="access_blocked">¿Interruptor apagado? Permite los ajustes restringidos</string>
     <string name="access_later">Hacerlo después</string>
+    <string name="stay_title">Para que Finito no se cierre</string>
+    <string name="stay_body">Tu teléfono cierra las apps en segundo plano, incluso con la accesibilidad activada. El inicio automático permite que Finito vuelva solo.</string>
+    <string name="stay_how">En la siguiente pantalla, busca Finito y actívalo.</string>
+    <string name="stay_open">Abrir inicio automático</string>
+    <string name="stay_done">Ya lo activé</string>
     <string name="ready_title">Listo.</string>
     <string name="ready_off_title">Casi.</string>
     <string name="ready_off_body">Tus elecciones están guardadas. Falta activar la accesibilidad para que el feed termine de verdad.</string>
@@ -97,6 +102,8 @@
     <string name="home_endings_none">El feed aún no tuvo que terminar hoy.</string>
     <string name="home_stopped">Finito se detuvo.</string>
     <string name="home_stopped_hint">En accesibilidad, apaga y vuelve a encender Finito.</string>
+    <string name="home_fragile">Finito todavía puede cerrarse.</string>
+    <string name="home_fragile_hint">Activa el inicio automático para que vuelva solo.</string>
     <string name="home_fix">Abrir</string>
     <string name="home_off">Finito está apagado.</string>
     <string name="home_off_hint">Sin accesibilidad, ningún feed termina.</string>

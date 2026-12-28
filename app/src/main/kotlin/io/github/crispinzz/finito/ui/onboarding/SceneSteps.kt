@@ -34,12 +34,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.crispinzz.finito.R
 import io.github.crispinzz.finito.data.Store
 import io.github.crispinzz.finito.engine.Cost
 import io.github.crispinzz.finito.engine.Pace
 import io.github.crispinzz.finito.engine.Platform
 import io.github.crispinzz.finito.service.Access
+import io.github.crispinzz.finito.service.StayOn
 import io.github.crispinzz.finito.ui.parts.Choice
 import io.github.crispinzz.finito.ui.parts.HoldDot
 import io.github.crispinzz.finito.ui.parts.MainButton
@@ -211,6 +213,24 @@ fun AccessStep(onNext: () -> Unit) {
             Modifier.padding(top = 8.dp).press { Access.openAppInfo(context) }.heightIn(min = 48.dp).padding(vertical = 10.dp),
             color = Finito.colors.soft,
         )
+    }
+}
+
+/** Asks for the one Xiaomi setting that keeps the service alive. */
+@Composable
+fun StayOnStep(onNext: () -> Unit) {
+    val context = LocalContext.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        if (asked && StayOn.isAllowed(context) == true) onNext()
+        onPauseOrDispose { }
+    }
+    Page(HEADER, action = {
+        MainButton(stringResource(R.string.stay_open), { asked = true; StayOn.openSettings(context) })
+        QuietButton(stringResource(if (asked) R.string.stay_done else R.string.access_later), onNext)
+    }) {
+        Title(stringResource(R.string.stay_title), stringResource(R.string.stay_body))
+        Words(stringResource(R.string.stay_how), Type.option, Modifier.padding(top = 32.dp))
     }
 }
 

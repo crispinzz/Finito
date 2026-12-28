@@ -16,7 +16,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,10 +30,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.crispinzz.finito.R
 import io.github.crispinzz.finito.data.Store
 import io.github.crispinzz.finito.engine.Platform
 import io.github.crispinzz.finito.service.Access
+import io.github.crispinzz.finito.service.StayOn
 import io.github.crispinzz.finito.ui.onboarding.AppRow
 import io.github.crispinzz.finito.ui.parts.duration
 import io.github.crispinzz.finito.ui.parts.installed
@@ -67,7 +73,16 @@ fun Home(store: Store, onSettings: () -> Unit, onLoosen: (() -> Unit) -> Unit) {
                 SettingsButton(onSettings)
             }
 
-            if (access != AccessState.On) OffNotice(access) { Access.openSettings(context) }
+            var mayFall by remember { mutableStateOf(false) }
+            LifecycleResumeEffect(Unit) {
+                mayFall = StayOn.isMissing(context) && StayOn.isAllowed(context) == false
+                onPauseOrDispose { }
+            }
+            when {
+                access == AccessState.Off -> Notice(R.string.home_off, R.string.home_off_hint, R.string.home_turn_on) { Access.openSettings(context) }
+                access == AccessState.Stopped -> Notice(R.string.home_stopped, R.string.home_stopped_hint, R.string.home_fix) { Access.openSettings(context) }
+                mayFall -> Notice(R.string.home_fragile, R.string.home_fragile_hint, R.string.home_fix) { StayOn.openSettings(context) }
+            }
 
             val minutes = store.secondsUsed(day) / 60
             Words(res.duration(minutes), Type.number, Modifier.padding(top = 44.dp))
@@ -112,19 +127,18 @@ private fun note(store: Store, platform: Platform, day: Long): String {
 }
 
 @Composable
-private fun OffNotice(access: AccessState, onTurnOn: () -> Unit) {
+private fun Notice(@StringRes title: Int, @StringRes hint: Int, @StringRes action: Int, onClick: () -> Unit) {
     val colors = Finito.colors
-    val stopped = access == AccessState.Stopped
     Row(
-        Modifier.fillMaxWidth().padding(top = 20.dp).press(onClick = onTurnOn).clip(RoundedCornerShape(26.dp)).background(colors.dot)
+        Modifier.fillMaxWidth().padding(top = 20.dp).press(onClick = onClick).clip(RoundedCornerShape(26.dp)).background(colors.dot)
             .padding(horizontal = 22.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Words(stringResource(if (stopped) R.string.home_stopped else R.string.home_off), Type.option, color = colors.onDot)
-            Words(stringResource(if (stopped) R.string.home_stopped_hint else R.string.home_off_hint), Type.small, Modifier.padding(top = 2.dp), color = colors.onDotSoft)
+            Words(stringResource(title), Type.option, color = colors.onDot)
+            Words(stringResource(hint), Type.small, Modifier.padding(top = 2.dp), color = colors.onDotSoft)
         }
-        Words(stringResource(if (stopped) R.string.home_fix else R.string.home_turn_on), Type.action, color = colors.onDot)
+        Words(stringResource(action), Type.action, color = colors.onDot)
     }
 }
 

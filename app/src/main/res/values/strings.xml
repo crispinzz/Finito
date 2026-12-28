@@ -88,6 +88,11 @@
     <string name="access_open">Abrir acessibilidade</string>
     <string name="access_blocked">Chave apagada? Libere as configurações restritas</string>
     <string name="access_later">Fazer depois</string>
+    <string name="stay_title">Para o Finito não cair</string>
+    <string name="stay_body">Seu celular encerra apps em segundo plano, até com a acessibilidade ligada. O início automático deixa o Finito voltar sozinho.</string>
+    <string name="stay_how">Na próxima tela, ache o Finito e ligue a chave.</string>
+    <string name="stay_open">Abrir início automático</string>
+    <string name="stay_done">Já liguei</string>
     <string name="ready_title">Pronto.</string>
     <string name="ready_off_title">Quase.</string>
     <string name="ready_off_body">Suas escolhas estão salvas. Falta ligar a acessibilidade para o feed acabar de verdade.</string>
@@ -98,6 +103,8 @@
     <string name="home_endings_none">O feed ainda não precisou acabar hoje.</string>
     <string name="home_stopped">O Finito parou.</string>
     <string name="home_stopped_hint">Na acessibilidade, desligue e ligue o Finito de novo.</string>
+    <string name="home_fragile">O Finito ainda pode cair.</string>
+    <string name="home_fragile_hint">Ligue o início automático para ele voltar sozinho.</string>
     <string name="home_fix">Abrir</string>
     <string name="home_off">O Finito está desligado.</string>
     <string name="home_off_hint">Sem a acessibilidade, nenhum feed acaba.</string>

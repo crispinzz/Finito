@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -39,11 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import io.github.crispinzz.finito.R
 import io.github.crispinzz.finito.data.Store
+import io.github.crispinzz.finito.service.StayOn
 import io.github.crispinzz.finito.ui.parts.press
 import io.github.crispinzz.finito.ui.theme.Finito
 import io.github.crispinzz.finito.ui.theme.Motion
 
-private enum class Step { Opening, Apps, Time, Year, When, Then, Limit, Pace, Night, Pact, Access, Ready }
+private enum class Step { Opening, Apps, Time, Year, When, Then, Limit, Pace, Night, Pact, Access, StayOn, Ready }
 
 private enum class Flood { None, Spark, Dot }
 
@@ -54,9 +56,11 @@ fun Onboarding(store: Store, onDone: () -> Unit) {
     var trigger by rememberSaveable { mutableStateOf<Trigger?>(null) }
     // A step can fill the screen with the dot, and the header must stay readable on top of it.
     var flood by remember { mutableStateOf(Flood.None) }
-    val step = Step.entries[index]
+    val context = LocalContext.current
+    val steps = remember { Step.entries.filter { it != Step.StayOn || StayOn.isMissing(context) } }
+    val step = steps[index]
 
-    fun go(to: Int) { flood = Flood.None; index = to.coerceIn(Step.entries.indices) }
+    fun go(to: Int) { flood = Flood.None; index = to.coerceIn(steps.indices) }
     val next = { go(index + 1) }
     val back = { go(index - 1) }
     BackHandler(enabled = index > 0, onBack = back)
@@ -94,11 +98,12 @@ fun Onboarding(store: Store, onDone: () -> Unit) {
                 Step.Night -> NightStep(store, suggested = trigger == Trigger.Bed, next)
                 Step.Pact -> PactStep(store, minutes, { if (step == Step.Pact) flood = if (it) Flood.Dot else Flood.None }, next)
                 Step.Access -> AccessStep(next)
+                Step.StayOn -> StayOnStep(next)
                 Step.Ready -> ReadyStep(store, onDone)
             }
         }
         if (step != Step.Opening) Header(
-            progress = index / (Step.entries.size - 1f),
+            progress = index / (steps.size - 1f),
             ink = when (flood) { Flood.None -> Finito.colors.ink; Flood.Spark -> Finito.colors.onSpark; Flood.Dot -> Finito.colors.onDot },
             line = when (flood) { Flood.None -> Finito.colors.line; else -> Finito.colors.onDot.copy(alpha = 0.22f) },
             onBack = back,

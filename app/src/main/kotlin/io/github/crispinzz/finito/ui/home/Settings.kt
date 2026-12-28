@@ -23,6 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import io.github.crispinzz.finito.service.StayOn
+import io.github.crispinzz.finito.ui.onboarding.StayOnStep
 import io.github.crispinzz.finito.R
 import io.github.crispinzz.finito.data.Store
 import io.github.crispinzz.finito.engine.Loosening
@@ -47,10 +50,10 @@ import io.github.crispinzz.finito.ui.theme.Motion
 import io.github.crispinzz.finito.ui.theme.Type
 import io.github.crispinzz.finito.ui.theme.Words
 
-private enum class Panel { List, Limit, Night, Then, Privacy, Erase }
+private enum class Panel { List, Limit, Night, Then, Privacy, Erase, StayOn }
 
 @Composable
-fun SettingsScreen(store: Store, onLoosen: (() -> Unit) -> Unit, onRestart: () -> Unit, onClose: () -> Unit) {
+fun SettingsScreen(store: Store, onLoosen: (() -> Unit) -> Unit, onRestart: () -> Unit, onErase: () -> Unit, onClose: () -> Unit) {
     var panel by rememberSaveable { mutableStateOf(Panel.List) }
     val toList = { panel = Panel.List }
     BackHandler { if (panel == Panel.List) onClose() else toList() }
@@ -87,12 +90,13 @@ fun SettingsScreen(store: Store, onLoosen: (() -> Unit) -> Unit, onRestart: () -
                     }
                 }
                 Panel.Then -> ThenStep(store, toList)
+                Panel.StayOn -> StayOnStep(toList)
                 Panel.Privacy -> Page(TOP, action = { MainButton(stringResource(R.string.back), toList) }) {
                     Title(stringResource(R.string.settings_privacy))
                     WhatItSees()
                 }
                 Panel.Erase -> Page(TOP, action = {
-                    MainButton(stringResource(R.string.settings_erase), { store.eraseEverything(); onRestart() })
+                    MainButton(stringResource(R.string.settings_erase), onErase)
                     QuietButton(stringResource(R.string.cancel), toList)
                 }) { Title(stringResource(R.string.settings_erase), stringResource(R.string.settings_erase_ask)) }
             }
@@ -119,6 +123,7 @@ private fun SettingsList(store: Store, open: (Panel) -> Unit, onShared: (Boolean
             SharedRow(plan.allowShared, onShared)
         }
         Column(Modifier.padding(top = 36.dp)) {
+            if (StayOn.isMissing(LocalContext.current)) Line(stringResource(R.string.stay_title)) { open(Panel.StayOn) }
             Line(stringResource(R.string.settings_privacy)) { open(Panel.Privacy) }
             Line(stringResource(R.string.settings_restart), onClick = onRestart)
             Line(stringResource(R.string.settings_erase)) { open(Panel.Erase) }

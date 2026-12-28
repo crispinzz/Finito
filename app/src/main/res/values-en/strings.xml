@@ -87,6 +87,11 @@
     <string name="access_open">Open accessibility</string>
     <string name="access_blocked">Switch greyed out? Allow restricted settings</string>
     <string name="access_later">Do it later</string>
+    <string name="stay_title">Keep Finito running</string>
+    <string name="stay_body">Your phone ends background apps, even with accessibility on. Autostart lets Finito come back by itself.</string>
+    <string name="stay_how">On the next screen, find Finito and turn it on.</string>
+    <string name="stay_open">Open autostart</string>
+    <string name="stay_done">I turned it on</string>
     <string name="ready_title">Done.</string>
     <string name="ready_off_title">Almost.</string>
     <string name="ready_off_body">Your choices are saved. Turn on accessibility so the feed really ends.</string>
@@ -97,6 +102,8 @@
     <string name="home_endings_none">The feed hasn\'t had to end today.</string>
     <string name="home_stopped">Finito stopped.</string>
     <string name="home_stopped_hint">In accessibility, turn Finito off and on again.</string>
+    <string name="home_fragile">Finito can still be stopped.</string>
+    <string name="home_fragile_hint">Turn on autostart so it comes back by itself.</string>
     <string name="home_fix">Open</string>
     <string name="home_off">Finito is off.</string>
     <string name="home_off_hint">Without accessibility, no feed ends.</string>
