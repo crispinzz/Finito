@@ -3,6 +3,7 @@ package io.github.crispinzz.finito.ui.onboarding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -196,23 +198,54 @@ fun PactStep(store: Store, totalMinutes: Int, onFlood: (Boolean) -> Unit, onNext
     }
 }
 
+/** The way out of a locked switch. Each stage is the next thing to do. */
+private enum class Unlock { Try, Allow, TurnOn }
+
 @Composable
 fun AccessStep(onNext: () -> Unit) {
     val context = LocalContext.current
     val on = rememberAccess() == AccessState.On
+    val mayBeRestricted = remember { Access.mayBeRestricted(context) }
+    var unlock by rememberSaveable { mutableStateOf<Unlock?>(null) }
+    // What to show if the person comes back and the switch is still off.
+    var after by rememberSaveable { mutableStateOf<Unlock?>(null) }
     LaunchedEffect(on) { if (on) onNext() }
-    Page(HEADER, action = {
-        MainButton(stringResource(R.string.access_open), { Access.openSettings(context) })
+    LifecycleResumeEffect(Unit) {
+        if (after != null && mayBeRestricted && !Access.isOn(context)) unlock = after
+        after = null
+        onPauseOrDispose { }
+    }
+    val openAccess = { after = Unlock.Allow; Access.openSettings(context) }
+    val openInfo = { after = Unlock.TurnOn; Access.openAppInfo(context) }
+
+    val stage = unlock
+    if (stage == null) Page(HEADER, action = {
+        MainButton(stringResource(R.string.access_open), openAccess)
         QuietButton(stringResource(R.string.access_later), onNext)
     }) {
         Title(stringResource(R.string.access_title), stringResource(R.string.access_body))
         WhatItSees()
         Words(stringResource(R.string.access_how), Type.body, Modifier.padding(top = 28.dp))
-        Words(
+        if (mayBeRestricted) Words(
             stringResource(R.string.access_blocked), Type.body,
-            Modifier.padding(top = 8.dp).press { Access.openAppInfo(context) }.heightIn(min = 48.dp).padding(vertical = 10.dp),
+            Modifier.padding(top = 8.dp).press { unlock = Unlock.Try }.heightIn(min = 48.dp).padding(vertical = 10.dp),
             color = Finito.colors.soft,
         )
+    } else Page(HEADER, action = {
+        if (stage == Unlock.Allow) {
+            MainButton(stringResource(R.string.unlock_open), openInfo)
+            QuietButton(stringResource(R.string.access_open), openAccess)
+        } else MainButton(stringResource(R.string.access_open), openAccess)
+        QuietButton(stringResource(R.string.access_later), onNext)
+    }) {
+        Title(stringResource(R.string.unlock_title), stringResource(R.string.unlock_body))
+        listOf(R.string.unlock_try, R.string.unlock_allow, R.string.unlock_on).forEachIndexed { i, text ->
+            val color = if (i == stage.ordinal) Finito.colors.ink else Finito.colors.soft
+            Row(Modifier.padding(top = if (i == 0) 32.dp else 22.dp)) {
+                Words("${i + 1}", Type.option, Modifier.width(32.dp), color = color)
+                Words(stringResource(text), Type.option, color = color)
+            }
+        }
     }
 }
 

@@ -85,7 +85,13 @@
     <string name="access_not_text">No guarda mensajes, textos ni contraseñas. Y no tiene permiso de internet, así que nada sale de aquí.</string>
     <string name="access_how">En la siguiente pantalla: Apps descargadas, Finito, activar.</string>
     <string name="access_open">Abrir accesibilidad</string>
-    <string name="access_blocked">¿Interruptor apagado? Permite los ajustes restringidos</string>
+    <string name="access_blocked">¿Finito en gris? Mira cómo permitirlo</string>
+    <string name="unlock_title">¿Finito en gris?</string>
+    <string name="unlock_body">Android bloquea este interruptor en las apps instaladas fuera de una tienda. Permítelo solo en apps de confianza.</string>
+    <string name="unlock_try">En accesibilidad, toca Finito en gris y cierra el aviso.</string>
+    <string name="unlock_allow">En la información de la app, activa “Permitir ajustes restringidos”. Está al final de la página o en los tres puntos.</string>
+    <string name="unlock_on">Vuelve a accesibilidad y activa Finito.</string>
+    <string name="unlock_open">Abrir información de la app</string>
     <string name="access_later">Hacerlo después</string>
     <string name="stay_title">Para que Finito no se cierre</string>
     <string name="stay_body">Tu teléfono cierra las apps en segundo plano, incluso con la accesibilidad activada. El inicio automático permite que Finito vuelva solo.</string>

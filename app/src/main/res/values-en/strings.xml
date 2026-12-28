@@ -85,7 +85,13 @@
     <string name="access_not_text">It doesn\'t keep messages, text or passwords. It has no internet permission, so nothing leaves this phone.</string>
     <string name="access_how">On the next screen: Downloaded apps, Finito, turn on.</string>
     <string name="access_open">Open accessibility</string>
-    <string name="access_blocked">Switch greyed out? Allow restricted settings</string>
+    <string name="access_blocked">Finito greyed out? See how to unlock it</string>
+    <string name="unlock_title">Finito greyed out?</string>
+    <string name="unlock_body">Android locks this switch for apps installed outside a store. Only unlock it for apps you trust.</string>
+    <string name="unlock_try">In accessibility, tap the greyed out Finito and close the warning.</string>
+    <string name="unlock_allow">In app info, turn on “Allow restricted settings”. It is at the end of the page or under the three dots.</string>
+    <string name="unlock_on">Go back to accessibility and turn on Finito.</string>
+    <string name="unlock_open">Open app info</string>
     <string name="access_later">Do it later</string>
     <string name="stay_title">Keep Finito running</string>
     <string name="stay_body">Your phone ends background apps, even with accessibility on. Autostart lets Finito come back by itself.</string>

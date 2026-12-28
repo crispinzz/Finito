@@ -86,7 +86,13 @@
     <string name="access_not_text">Não guarda mensagens, textos nem senhas. E não tem permissão de internet, então nada sai daqui.</string>
     <string name="access_how">Na próxima tela: Apps baixados, Finito, ligar.</string>
     <string name="access_open">Abrir acessibilidade</string>
-    <string name="access_blocked">Chave apagada? Libere as configurações restritas</string>
+    <string name="access_blocked">Finito cinza na lista? Veja como liberar</string>
+    <string name="unlock_title">Finito cinza na lista?</string>
+    <string name="unlock_body">O Android trava essa chave em apps instalados fora de uma loja. Libere só em apps em que você confia.</string>
+    <string name="unlock_try">Na acessibilidade, toque no Finito cinza e feche o aviso.</string>
+    <string name="unlock_allow">Nas informações do app, ligue “Permitir configurações restritas”. Fica no fim da página ou nos três pontinhos.</string>
+    <string name="unlock_on">Volte à acessibilidade e ligue o Finito.</string>
+    <string name="unlock_open">Abrir informações do app</string>
     <string name="access_later">Fazer depois</string>
     <string name="stay_title">Para o Finito não cair</string>
     <string name="stay_body">Seu celular encerra apps em segundo plano, até com a acessibilidade ligada. O início automático deixa o Finito voltar sozinho.</string>

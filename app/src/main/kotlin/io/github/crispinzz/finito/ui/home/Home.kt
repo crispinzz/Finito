@@ -50,7 +50,7 @@ import io.github.crispinzz.finito.ui.theme.Words
 import java.time.LocalDate
 
 @Composable
-fun Home(store: Store, onSettings: () -> Unit, onLoosen: (() -> Unit) -> Unit) {
+fun Home(store: Store, onSettings: () -> Unit, onAccess: () -> Unit, onLoosen: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val access = rememberAccess()
     val res = resources()
@@ -79,7 +79,7 @@ fun Home(store: Store, onSettings: () -> Unit, onLoosen: (() -> Unit) -> Unit) {
                 onPauseOrDispose { }
             }
             when {
-                access == AccessState.Off -> Notice(R.string.home_off, R.string.home_off_hint, R.string.home_turn_on) { Access.openSettings(context) }
+                access == AccessState.Off -> Notice(R.string.home_off, R.string.home_off_hint, R.string.home_turn_on, onAccess)
                 access == AccessState.Stopped -> Notice(R.string.home_stopped, R.string.home_stopped_hint, R.string.home_fix) { Access.openSettings(context) }
                 mayFall -> Notice(R.string.home_fragile, R.string.home_fragile_hint, R.string.home_fix) { StayOn.openSettings(context) }
             }

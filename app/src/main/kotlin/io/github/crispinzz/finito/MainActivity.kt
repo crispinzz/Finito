@@ -6,24 +6,31 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import io.github.crispinzz.finito.data.Language
 import io.github.crispinzz.finito.data.Store
 import io.github.crispinzz.finito.ui.home.Home
 import io.github.crispinzz.finito.ui.home.LoosenGate
 import io.github.crispinzz.finito.ui.home.SettingsScreen
+import io.github.crispinzz.finito.ui.onboarding.AccessStep
 import io.github.crispinzz.finito.ui.onboarding.Onboarding
+import io.github.crispinzz.finito.ui.theme.Finito
 import io.github.crispinzz.finito.ui.theme.FinitoTheme
 import io.github.crispinzz.finito.ui.theme.Motion
 
@@ -40,7 +47,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Place { Questions, Home, Settings }
+private enum class Place { Questions, Home, Access, Settings }
 
 @Composable
 private fun App(store: Store) {
@@ -56,7 +63,11 @@ private fun App(store: Store) {
         when {
             gated -> LoosenGate(onLoosen = { waiting?.invoke(); waiting = null }, onKeep = { waiting = null })
             shown == Place.Questions -> Onboarding(store) { place = Place.Home }
-            shown == Place.Home -> Home(store, onSettings = { place = Place.Settings }, onLoosen = { waiting = it })
+            shown == Place.Home -> Home(store, onSettings = { place = Place.Settings }, onAccess = { place = Place.Access }, onLoosen = { waiting = it })
+            shown == Place.Access -> {
+                BackHandler { place = Place.Home }
+                Box(Modifier.fillMaxSize().background(Finito.colors.paper)) { AccessStep { place = Place.Home } }
+            }
             // Answering again can loosen any rule, so it asks for the same patience.
             else -> SettingsScreen(store, onLoosen = { waiting = it }, onRestart = { waiting = { place = Place.Questions } },
                 onErase = { waiting = { store.eraseEverything(); place = Place.Questions } }, onClose = { place = Place.Home })
