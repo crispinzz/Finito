@@ -5,6 +5,7 @@ import android.graphics.PixelFormat
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Build
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.runtime.getValue
@@ -99,7 +100,7 @@ class Curtain(private val service: AccessibilityService, private val onLeave: ()
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
-        layoutInDisplayCutoutMode = CUTOUT_ALWAYS
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) layoutInDisplayCutoutMode = CUTOUT_ALWAYS
         title = "Finito"
     }
 
