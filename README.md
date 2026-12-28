@@ -59,6 +59,10 @@ This is an early version, tested on one phone.
 
 Kotlin and Jetpack Compose, one module, no network code. See [how to build and test](docs/compilar-e-testar.md) and the [architecture](docs/arquitetura.md) (Portuguese).
 
+## License
+
+[MIT](LICENSE). Use it, change it and share it, as long as you keep the credit to the author. The typeface has its own license, listed below.
+
 ## Credits
 
 Typeface: [Familjen Grotesk](docs/licencas/familjen-grotesk-OFL.txt), under the SIL Open Font License. Some view identifiers were learned by studying Scrolless, warden and gillspeak. No code was copied.

@@ -54,6 +54,10 @@ Esses apps mudam bastante. Se algum deixar de ser reconhecido, abra uma issue.
 
 Veja [Compilar e testar](docs/compilar-e-testar.md) e a [Arquitetura](docs/arquitetura.md).
 
+## Licença
+
+[MIT](LICENSE). Pode usar, modificar e distribuir, desde que mantenha o crédito ao autor. A fonte tem licença própria, indicada abaixo.
+
 ## Créditos
 
 Fonte [Familjen Grotesk](docs/licencas/familjen-grotesk-OFL.txt), sob a SIL Open Font License. Alguns identificadores foram conhecidos estudando Scrolless, warden e gillspeak. Nenhum código foi copiado.
